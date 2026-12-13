@@ -1,0 +1,133 @@
+:root{--ink:#162f42;--muted:#526878;--teal:#08685e;--line:#d0dbde;--paper:#fff;--night:#102a40}
+*{box-sizing:border-box}
+body{margin:0;background:#edf1f2;color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+main{width:min(1600px,100%);margin:auto;padding:22px clamp(12px,2.5vw,42px) 36px}
+header{position:relative;isolation:isolate;overflow:hidden;padding:22px 30px;border-radius:14px;color:#fff;background:linear-gradient(112deg,#102638 20%,#164559 78%,#17625d);box-shadow:0 6px 20px #142f4212}
+header:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3,p,dl,dd{margin:0}h1{font-size:clamp(24px,2.65vw,43px);line-height:1.3}h1 em{color:#94edcc;font-style:normal}header p{margin-top:6px;color:#e4eff2}.route-key{position:absolute;right:32px;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:auto auto;gap:5px 20px;align-items:center}.route-key b{grid-row:span 2;border-right:2px solid #81cfc3;padding-right:16px}.route-key span{font-size:14px;color:#d4ede9}.route-key strong{margin-left:8px;color:white}
+nav,.controls,.trace{display:flex;align-items:center;flex-wrap:wrap;gap:8px}nav{margin:16px 0;padding:5px;background:#dfe7e9;border:1px solid #d3dfe0;border-radius:11px}button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #bdcdd1;border-radius:7px;background:#fff;padding:6px 12px}button:hover,select:hover{border-color:var(--teal)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffad47;outline-offset:2px}button:disabled{opacity:.45;cursor:default}nav button{flex:1;border:0;background:transparent;font-weight:650}nav button[aria-current=true],#play{background:var(--teal);color:white}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}article,aside{min-width:0;border:1px solid var(--line);border-radius:12px;background:white;padding:clamp(14px,1.5vw,24px);box-shadow:0 4px 16px #153b4508}aside{position:sticky;top:14px;border-top:4px solid #257b74}aside h2{font-size:23px}aside p{margin:6px 0 18px;color:var(--muted)}.controls{margin:12px 0}.controls:first-child{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.controls label{font-size:14px;font-weight:600}.controls select{font-weight:500;margin-left:3px}
+#maps h3{font-size:18px;margin:6px 0 8px}#maps svg{width:100%;display:block;background:#101525;border-radius:8px}.counts{display:grid;grid-template-columns:1fr 1fr 1.35fr;margin:8px 0 10px;background:#f0f5f5;border-radius:8px}.counts div{padding:7px 10px}.counts dt{font-size:13px;color:#435e68}.counts dd{font-size:clamp(19px,1.65vw,26px);font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}.counts div:first-child dd{color:var(--teal)}.counts small{font-size:12px;font-weight:500}
+.source{display:flex;align-items:center;justify-content:space-between;gap:5px;background:#243c4c;color:#e6f3f3;border-radius:8px 8px 0 0;padding:8px 10px;font:13px monospace;overflow-wrap:anywhere}.source button{font:13px system-ui;flex-shrink:0;color:white;background:#324e5e;border-color:#617581}pre{margin:0;background:#132635;color:#eef5f6;padding:16px 12px;overflow:auto;max-height:52vh;line-height:1.8;font-size:15px;border-radius:0 0 8px 8px}mark{background:#acf2cb;color:#102d2c}#detail:not(:empty),#outcome{margin:14px 0;padding:10px 14px;background:#e9f5ee;border-left:4px solid #388e77;border-radius:4px}#transport{border-top:1px solid var(--line);padding-top:10px}#timeline{width:100%;accent-color:var(--teal)}#maps [data-node-id],#maps [data-route-id]{cursor:pointer}.selected-route{stroke:#69f7f1!important;stroke-width:5!important}.selected-node rect{stroke:#69f7f1;stroke-width:3}
+.comparison-layout{grid-template-columns:1fr}.comparison-layout aside{display:none}.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.compare section{min-width:0;border-top:3px solid #49738d}.compare section:nth-child(2){border-color:#a36730}.compare section:nth-child(3){border-color:#18836f}
+@media(max-width:1100px){.route-key{display:none}}
+@media(max-width:900px){.compare{grid-template-columns:1fr}.layout{grid-template-columns:1fr}aside{position:static}}
+@media(max-width:620px){main{padding:10px}header{padding:18px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}nav button{font-size:14px;padding:7px 3px}.counts div{padding:6px}.controls label{display:flex;align-items:center}}
+/* 教学监视器独立滚动，便于投影时追踪递归函数和循环中的实际执行行。 */
+.layout:not(.comparison-layout){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+#code{position:relative;background:#f1f6f8;color:#163348;border:1px solid #bdcdd3;border-top:0;padding:8px 0;max-height:min(58vh,600px);min-height:250px;tab-size:4;font:15px/1.75 Consolas,"Microsoft YaHei",monospace}
+/* 行号单独占一列，长行在正文列内折行，不会再被右边界裁掉。 */
+.py-line{display:grid;grid-template-columns:3.4em minmax(0,1fr);padding-right:12px;cursor:pointer;border-left:3px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere}
+.py-line::before{content:attr(data-number);text-align:right;padding-right:.9em;color:#587281;font-variant-numeric:tabular-nums}
+.py-line:hover{background:#e0ebed}.py-line.executing{background:#c5e9ed;border-left-color:#08736a;font-weight:650}
+@media(max-width:900px){.layout:not(.comparison-layout){grid-template-columns:1fr}}
+
+/* 时刻牌与进度条：每张图都必须能一眼读出“现在第几步、离撤完还差几步”。 */
+#maps h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.clock{display:inline-flex;align-items:baseline;gap:6px;padding:1px 10px;border-radius:20px;background:#0d2b3f;color:#dff5ef;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock b{font:700 clamp(17px,1.35vw,21px)/1.5 Consolas,"Microsoft YaHei",monospace;color:#9df0d3}
+.clock small{font-size:12px;font-weight:600;color:#bcd8d6}
+.bar{height:5px;border-radius:3px;background:#e3ebec;overflow:hidden;margin:0 0 8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0f7d6f,#5cc9b0);transition:width .35s ease}
+#clock{flex:0 0 auto;background:#0d6b60;color:#fff;border-radius:5px;padding:0 8px;font:700 12px/1.9 system-ui;letter-spacing:.3px}
+#file{flex:1 1 auto;min-width:0}
+
+/* 节点上方的小牌：本步离开 / 到达 / 出口堵住的人数。没轮到的节点不挂牌。 */
+.chip rect{stroke-width:1}
+.chip text{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;letter-spacing:.2px}
+.chip.leave rect{fill:#43202c;stroke:#ff8f6b}
+.chip.leave text{fill:#ffb8a0}
+.chip.arrive rect{fill:#123a34;stroke:#4fd1a5}
+.chip.arrive text{fill:#93ecc9}
+.chip.jam rect{fill:#5c1622;stroke:#ff6b7f}
+.chip.jam text{fill:#ffd7dc}
+.batch.older{transition:opacity .2s ease}
+.map-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 8px;padding:0;list-style:none;font-size:12px;color:#43616c}
+.map-legend li{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.map-legend b{font:700 11px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;padding:0 6px;border-radius:8px;border:1px solid;font-variant-numeric:tabular-nums}
+.map-legend .le{color:#b8471f;border-color:#f0b39a;background:#fdf1eb}
+.map-legend .ar{color:#0a6b52;border-color:#9ad9c1;background:#eaf8f1}
+.map-legend .ja{color:#a5122c;border-color:#f2a4af;background:#fdecef}
+.map-legend .ol{color:#546872;border-color:#cdd8dc;background:#f2f6f7}
+
+/* 操作流水表：每执行一步，就多一行“从哪到哪、走多少人、通还是堵”。 */
+#log{margin-top:12px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.log-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 11px;background:#eef4f5;border-bottom:1px solid var(--line);font-size:13px;color:#415f6b}
+.log-head b{font-size:14px;color:var(--ink)}
+.log-head span{font-variant-numeric:tabular-nums;text-align:right}
+.log-wrap{position:relative;max-height:224px;overflow:auto}
+#log table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#log th{position:sticky;top:0;z-index:1;background:#dbe7e8;color:#2c4a55;text-align:left;font-size:12px;font-weight:650;padding:6px 9px;border-bottom:1px solid #c6d6d8}
+#log td{padding:4px 9px;border-top:1px solid #eaf0f1}
+#log tr.future td{color:#a7b6bb}
+#log tr.done td{color:#7b8f97}
+#log tr.now td{background:#d7f0e5;color:#0c4a40;font-weight:650}
+#log tr.now td:first-child{box-shadow:inset 3px 0 0 var(--teal)}
+#log td.ok{color:#0a7a5f;font-weight:650}
+#log td.jam{color:#c2410c;font-weight:650}
+
+/* Dinic 页左舞台：平面图 / 时间扩展网络 两种视图，切换不改变右侧代码行。 */
+#viewer{display:flex;align-items:center;gap:4px;margin:0 0 9px;padding:3px 3px 3px 10px;border:1px solid var(--line);border-radius:999px;background:#f4f8f9;width:max-content;max-width:100%}
+#viewer[hidden]{display:none}
+#viewer span{font-size:12px;color:var(--muted);margin-right:4px;white-space:nowrap}
+#viewer button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font:600 13px/1.2 inherit;color:#43616c;cursor:pointer;white-space:nowrap}
+#viewer button[aria-pressed="true"]{background:#0f7d6f;color:#fff}
+#viewer button:hover:not([aria-pressed="true"]){background:#e2eef0}
+.net-svg{border-radius:8px}
+.net-counts{grid-template-columns:1.1fr 1fr 1.2fr}
+.net-counts dd{font-size:clamp(15px,1.15vw,18px);line-height:1.45}
+.net-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:12px;color:#43616c}
+.net-legend li{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.net-legend i{flex:none;width:18px;height:0;border-top:2px solid #2c3757}
+.net-legend .k-node{height:8px;width:8px;border:2px solid #4d5c88;border-radius:50%;background:#3d4a7d}
+.net-legend .k-wait{border-top-color:#283255}
+.net-legend .k-road{border-top-width:1px;border-top-color:#2c3757}
+.net-legend .k-flow{border-top:3px solid #2f7a6b}
+.net-legend .k-path{border-top:3px solid #6ee7c4}
+.net-legend .k-back{border-top:3px dashed #ffab5e}
+/* 网络视图时舞台加宽：10 列时间点阵需要横向空间，代码面板仍保留折行。 */
+#guide{font-size:15px;margin:0 0 12px;color:#345466;line-height:1.6}
+.metric{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:8px}
+.compare section.best{border-color:var(--teal)}.best strong{color:var(--teal)}.compare section p{font-size:14px;margin:2px 0 8px;color:var(--muted)}
+#resetExperiment,#replay{background:#f2f6f7;color:#405b6c}#resetExperiment{margin-left:auto}
+nav button{white-space:nowrap}header h1{font-size:clamp(22px,2.25vw,36px)}
+@media(min-width:1101px){header{padding-right:330px}}
+@media(max-width:1100px){.controls{gap:6px}button,select{padding:6px 8px}}
+@media(max-width:620px){nav button{font-size:14px}#resetExperiment{margin-left:0}.controls select{max-width:65vw}}
+.net-legend .k-out{height:8px;width:8px;border:2px solid #6ee7c4;border-radius:50%;background:#2f8f7d}
+/* 讲解点 / 全部动作：默认按“结构节拍”走，需要看某条 DFS 回退时再展开。 */
+#gran{padding:6px 11px;font-size:14px;font-weight:650;color:#0f6f63;border-color:#8fc4bb;background:#eef7f5}
+#gran:hover{background:#e0f1ed;border-color:var(--teal)}
+/* 时间轴下的刻度：一根就是一条讲解点。挤在一处的刻度说明那里有一长串内部动作。 */
+#marks{position:relative;height:8px;margin:2px 7px 5px}
+#marks[hidden]{display:none}
+#marks i{position:absolute;top:0;width:1px;height:5px;background:#a9c4c8;border-radius:1px}
+
+#flow ol{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;list-style:none;padding:0;margin:10px 0 6px}
+#flow li{position:relative;text-align:center;border-radius:7px;background:#eef3f6;padding:8px 2px;font-size:14px;font-weight:600}
+#flow li[aria-current]{background:#08685e;color:white}
+#flow li+li:before{content:"→";position:absolute;left:-18px;width:18px;color:#537181;top:50%;transform:translateY(-50%)}
+#flow p{font-size:14px;color:var(--muted);margin-bottom:12px}
+#example{margin-top:24px;border-top:1px solid var(--line);padding:22px 0 4px}
+#example small{color:var(--teal);font-weight:700;letter-spacing:1px}
+#example h2{font-size:clamp(19px,1.65vw,25px);margin:6px 0}
+#example p{font-size:15px;color:#385569;margin:8px 0 12px}
+#example svg{display:block;width:min(100%,520px);margin:18px auto}
+.case-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.case-pair div{background:#fff4ee;color:#923e21;padding:14px;border-radius:10px}
+.case-pair div+div{background:#e9f7f2;color:var(--teal)}
+#example .case-pair p{margin:5px 0 0}
+#example button{background:var(--teal);color:white;border:0;font-weight:600}
+@media(max-width:600px){
+#flow ol{grid-template-columns:1fr;gap:16px}
+#flow li{padding:4px}
+#flow li+li:before{content:"↓";left:50%;top:-8px;transform:translate(-50%,-50%)}
+.case-pair{grid-template-columns:1fr}
+#maps h3{flex-wrap:wrap;font-size:15px}
+}
+
+#flow .setup{background:#f3f8f8;border:1px solid #d3e6e3;border-radius:8px;padding:8px 12px;font-size:14px}
+.setup summary{cursor:pointer;color:#27485b}
+.setup summary b{color:var(--teal);margin-right:10px}
+.setup summary span{display:inline-block;margin-left:12px;color:var(--teal);text-decoration:underline}
+.setup code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;font-size:13px}
