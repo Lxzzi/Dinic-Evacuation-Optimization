@@ -1,6 +1,6 @@
 # 教学楼疏散路径优化
 
-[打开在线演示](https://lxzzi.github.io/building-evacuation-demo/) · [下载项目 ZIP](https://github.com/Lxzzi/building-evacuation-demo/archive/refs/heads/main.zip)
+[打开在线演示](https://lxzzi.github.io/Dinic-Evacuation-Optimization/) · [下载项目 ZIP](https://github.com/Lxzzi/Dinic-Evacuation-Optimization/archive/refs/heads/main.zip)
 
 北教室走到出口 A 只需 2 步，走到出口 B 需要 4 步。如果大家都去最近的出口，最后一个人能更早离开吗？
 
