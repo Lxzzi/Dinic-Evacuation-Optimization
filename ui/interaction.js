@@ -167,11 +167,10 @@ function render(){
             prevClock=clock;
             return;
         }
-        // 预约阶段只预演已提交的路线，避免后续人员提前出现在队列中。
-        const preview=page===2 ? {moves:plan.moves.slice(0,count),end:plan.end} : plan;
-        map.innerHTML=floorMap(stageTitle(plan),initial,preview,clock,true,{end:plan.end});
+        // 全员动画和流水使用完整方案，只有预测表按当前决策截取预约记录。
+        map.innerHTML=floorMap(stageTitle(plan),initial,plan,clock,true,{end:plan.end});
         if(page===2){
-            map.insertAdjacentHTML('afterbegin',bookingPanel(plan,preview.moves,tick));
+            map.insertAdjacentHTML('afterbegin',bookingPanel(plan,plan.moves.slice(0,count),tick));
             const confirm=el('confirmView');
             if(confirm)confirm.onclick=()=>jump(tick+1);
             const focus=map.querySelector('.picked')||map.querySelector('.candidate');
@@ -184,7 +183,7 @@ function render(){
         // 小牌是本步的增减，标签是当前人数；两者合起来看，才知道这一格“为什么变了”。
         el('note').textContent='− 表示离开，+ 表示到达，堵表示仍有人员滞留。半透明人影表示在途人员，青色标出当前处理的通道与地点。';
         showEvent(lessons.sources[page-1],event,clock);
-        renderLog(preview,clock);
+        renderLog(plan,clock);
         if(page===2){
             const first=plan.events.findIndex(e=>e[2].startsWith('选择出口 B') && e[2].includes('出口 A'));
             if(first>=0){el('anchor').hidden=false;el('anchor').textContent='查看首次双出口候选中选择 B';el('anchor').onclick=()=>jump(first);}

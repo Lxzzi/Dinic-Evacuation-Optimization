@@ -122,8 +122,8 @@ function bookingPanel(plan, moves, index) {
             return `<td class="${used===cap?'full':''} ${match?(selected===u?'picked':'candidate'):''}">${used}/${cap}${tag?'<small>'+tag+'</small>':''}</td>`;
         }).join('')+'</tr>';
     }).join('');
-    return `<section class="booking"><div><b>出口预约表</b>　${rooms[room]}第 ${person} 人　已预约 ${booked} 人
+    return `<section class="booking"><div><b>出口放行预测表</b>　${rooms[room]}第 ${person} 人　已预约 ${booked} 人
         ${kind==='choose'?'<button type="button" id="confirmView">查看预约后</button>':''}</div>
         <div class="slots"><table aria-label="各时间步已预约人数与出口容量"><thead><tr><th>时间步</th>${times.map(t=>'<th scope="col">'+t+'</th>').join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-        <p>已预约 / 容量　红底表示已满。地图按已确认的预约预演，未安排者留在教室。</p></section>`;
+        <p>表中显示当前已预约人数 / 容量，红底表示已满。下方地图回放全员最终方案，“堵”表示等待人数。</p></section>`;
 }
