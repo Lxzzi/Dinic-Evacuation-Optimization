@@ -131,3 +131,18 @@ nav button{white-space:nowrap}header h1{font-size:clamp(22px,2.25vw,36px)}
 .setup summary b{color:var(--teal);margin-right:10px}
 .setup summary span{display:inline-block;margin-left:12px;color:var(--teal);text-decoration:underline}
 .setup code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;font-size:13px}
+
+.booking{font-size:14px;margin:8px 0 12px;color:#264759}
+.booking>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:32px}
+.booking b{color:var(--teal)}
+.booking button{margin-left:auto;padding:2px 9px;color:var(--teal);border-color:#91beb7}
+.slots{position:relative;overflow-x:auto;margin:4px 0}
+.slots table{width:100%;border-spacing:2px;text-align:center;font-variant-numeric:tabular-nums}
+.slots th,.slots td{background:#edf3f5;border-radius:4px;min-width:49px;padding:2px 4px;white-space:nowrap}
+.slots th:first-child{position:sticky;left:0;background:#dae7eb;z-index:1}
+.slots .full{background:#ffe4df;color:#972f22}
+.slots .candidate{box-shadow:inset 0 0 0 2px #53869e}
+.slots .picked{box-shadow:inset 0 0 0 2px #008473;color:#056357;background:#d7f6ec;font-weight:bold}
+.slots .picked.full{background:#ffe4df;color:#972f22}
+.slots small{display:block;font-size:12px;line-height:1.15}
+.booking p{font-size:13px;color:var(--muted)}

@@ -88,3 +88,42 @@ function renderSummary(clock) {
             (r.p.end === fastest ? '最早撤完' : '晚 ' + (r.p.end - fastest) + ' 步') + '</td></tr>').join('') +
         '</tbody></table></div>';
 }
+
+// count 是该条 Python 记录产生时已写入的移动条数，只有离楼记录占用出口名额。
+function bookingPanel(plan, moves, index) {
+    const events=plan.events, kind=events[index][7];
+    let choice=index;
+    if(kind==='reserve') choice--;
+    while(events[choice][7]==='plan') choice++;
+    const room=events[choice][4][0], slots=new Map();
+    let booked=0, person=1;
+    for(const m of moves){
+        if(m.u===room) person+=m.n;
+        if(m.v>=0) continue;
+        booked+=m.n;
+        const key=m.u+'/'+m.t;
+        slots.set(key,(slots.get(key)||0)+m.n);
+    }
+    const reserved=kind==='reserve';
+    if(reserved)person--;
+    const candidates=new Map();
+    for(let i=choice-1;events[i]?.[7]==='plan';i--){
+        if(i<=index)candidates.set(events[i][4][1],events[i][5]);
+    }
+    const selected=kind==='plan'?null:events[choice][4][1];
+    const end=Math.max(plan.end,...candidates.values());
+    const times=Array.from({length:end},(_,i)=>i+1);
+    const rows=[5,6].map(u=>{
+        const cap=exitCap(u);
+        return '<tr><th scope="row">'+rooms[u]+'</th>'+times.map(t=>{
+            const used=slots.get(u+'/'+t)||0;
+            const match=candidates.get(u)===t;
+            const tag=match?(selected===u?(reserved?'已订':'选中'):'候选'):'';
+            return `<td class="${used===cap?'full':''} ${match?(selected===u?'picked':'candidate'):''}">${used}/${cap}${tag?'<small>'+tag+'</small>':''}</td>`;
+        }).join('')+'</tr>';
+    }).join('');
+    return `<section class="booking"><div><b>出口预约表</b>　${rooms[room]}第 ${person} 人　已预约 ${booked} 人
+        ${kind==='choose'?'<button type="button" id="confirmView">查看预约后</button>':''}</div>
+        <div class="slots"><table aria-label="各时间步已预约人数与出口容量"><thead><tr><th>时间步</th>${times.map(t=>'<th scope="col">'+t+'</th>').join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+        <p>已预约 / 容量　红底表示已满。地图按已确认的预约预演，未安排者留在教室。</p></section>`;
+}
